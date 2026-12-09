@@ -155,17 +155,13 @@ impl From<Variable> for Value {
             Variable::Null => Value::Null,
             Variable::Bool(b) => Value::Bool(b),
             Variable::Number(n) => {
-                #[cfg(feature = "arbitrary_precision")]
-                {
-                    Value::Number(Number::from_string_unchecked(n.normalize().to_string()))
-                }
-                #[cfg(not(feature = "arbitrary_precision"))]
-                {
-                    Value::Number(
-                        Number::from_str(n.normalize().to_string().as_str())
-                            .expect("Allowed number"),
-                    )
-                }
+                // `Number: FromStr` parses through the deserializer, which keeps the literal
+                // under arbitrary_precision, so one path serves both features. serde_json
+                // 1.0.157 moved the unchecked constructor behind a hidden testing trait.
+                Value::Number(
+                    Number::from_str(n.normalize().to_string().as_str())
+                        .expect("Allowed number"),
+                )
             }
             Variable::String(s) => Value::String(s.to_string()),
             Variable::Array(arr) => {

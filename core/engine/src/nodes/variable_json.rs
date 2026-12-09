@@ -100,9 +100,9 @@ impl JsonNumber for VariableNumber {
 
     fn to_number(&self) -> Cow<'_, serde_json::Number> {
         let normalized = self.0.normalize().to_string();
-        #[cfg(feature = "arbitrary_precision")]
-        let number = serde_json::Number::from_string_unchecked(normalized);
-        #[cfg(not(feature = "arbitrary_precision"))]
+        // Parsing keeps the literal under arbitrary_precision and is supported on both
+        // features; serde_json 1.0.157 moved the unchecked constructor behind a hidden
+        // testing trait. The fallbacks below are unchanged.
         let number = normalized
             .parse()
             .ok()
