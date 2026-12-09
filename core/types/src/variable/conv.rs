@@ -3,7 +3,6 @@ use crate::variable::Variable;
 use rust_decimal::Decimal;
 use rust_decimal::prelude::FromPrimitive;
 use serde_json::{Number, Value};
-#[cfg(not(feature = "arbitrary_precision"))]
 use std::str::FromStr;
 use thiserror::Error;
 
