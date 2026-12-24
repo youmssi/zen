@@ -26,7 +26,7 @@ json_dotpath = { workspace = true }
 rust_decimal = { workspace = true, features = ["maths-nopanic"] }
 fixedbitset = "0.5"
 tokio = { workspace = true, features = ["sync", "time"] }
-rquickjs = { version = "0.10", features = ["macro", "loader", "rust-alloc", "futures", "either", "properties"] }
+rquickjs = { version = "0.15", features = ["macro", "loader", "rust-alloc", "futures", "either", "properties"] }
 zen-types = { path = "../types", version = "2.1.6" }
 zen-expression = { path = "../expression", version = "2.1.6" }
 zen-tmpl = { path = "../template", version = "2.1.6" }
@@ -59,7 +59,7 @@ jsonschema = { version = "0.49" }
 
 [target.'cfg(target_family = "wasm")'.dependencies]
 jsonschema = { version = "0.49", default-features = false }
-rquickjs = { version = "0.10", features = ["macro", "loader", "rust-alloc", "futures", "either", "properties", "bindgen"] }
+rquickjs = { version = "0.15", features = ["macro", "loader", "rust-alloc", "futures", "either", "properties", "bindgen"] }
 
 [[bench]]
 harness = false

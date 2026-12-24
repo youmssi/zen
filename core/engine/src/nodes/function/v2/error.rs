@@ -17,6 +17,12 @@ impl<'js> From<CaughtError<'js>> for FunctionError {
     }
 }
 
+impl From<rquickjs::JobError> for FunctionError {
+    fn from(value: rquickjs::JobError) -> Self {
+        Self::Caught(value.to_string())
+    }
+}
+
 impl From<Error> for FunctionError {
     fn from(value: Error) -> Self {
         Self::Runtime(value)

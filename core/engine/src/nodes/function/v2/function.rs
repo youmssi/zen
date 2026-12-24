@@ -1,3 +1,7 @@
+// rquickjs 0.15 deprecates `async_with!` in favour of `AsyncContext::async_with`; the macro
+// still works and keeps this upgrade small (RUSTSEC-2026-0709).
+#![allow(deprecated)]
+
 use std::fmt::{Debug, Formatter};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::Arc;
@@ -63,7 +67,7 @@ impl Function {
         async_with!(&self.ctx => |ctx| {
             self.dispatch_event_inner(&ctx, event).await
         })
-        .await
+        .await?
     }
 
     pub fn context(&self) -> &AsyncContext {
@@ -92,7 +96,7 @@ impl Function {
             }
 
             return None;
-        }).await;
+        }).await?;
         if let Some(err) = maybe_error {
             return Err(err);
         }
@@ -120,7 +124,7 @@ impl Function {
 
             Ok(HandlerResponse { data: handler_result.0, logs })
         })
-        .await;
+        .await?;
 
         Ok(k?)
     }
@@ -130,7 +134,9 @@ impl Function {
             let console = Console::from_context(&ctx).ok()?;
             Some(console.logs.into_inner())
         })
-        .await;
+        .await
+        .ok()
+        .flatten();
 
         logs.unwrap_or_default()
     }
