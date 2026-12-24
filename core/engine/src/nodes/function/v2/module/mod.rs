@@ -4,7 +4,7 @@ use std::ops::DerefMut;
 use std::rc::Rc;
 
 use crate::nodes::function::v2::module::zen::ZenModule;
-use rquickjs::loader::{Bundle, Loader, ModuleLoader as MDLoader, Resolver};
+use rquickjs::loader::{Bundle, ImportAttributes, Loader, ModuleLoader as MDLoader, Resolver};
 use rquickjs::module::{Declared, Exports};
 use rquickjs::{embed, Ctx, Error, Module, Object};
 
@@ -38,16 +38,27 @@ impl ModuleLoader {
 }
 
 impl Resolver for ModuleLoader {
-    fn resolve<'js>(&mut self, ctx: &Ctx<'js>, base: &str, name: &str) -> rquickjs::Result<String> {
+    fn resolve<'js>(
+        &mut self,
+        ctx: &Ctx<'js>,
+        base: &str,
+        name: &str,
+        attributes: Option<ImportAttributes<'js>>,
+    ) -> rquickjs::Result<String> {
         let mut inner = self.0.borrow_mut();
-        inner.deref_mut().resolve(ctx, base, name)
+        inner.deref_mut().resolve(ctx, base, name, attributes)
     }
 }
 
 impl Loader for ModuleLoader {
-    fn load<'js>(&mut self, ctx: &Ctx<'js>, name: &str) -> rquickjs::Result<Module<'js, Declared>> {
+    fn load<'js>(
+        &mut self,
+        ctx: &Ctx<'js>,
+        name: &str,
+        attributes: Option<ImportAttributes<'js>>,
+    ) -> rquickjs::Result<Module<'js, Declared>> {
         let mut inner = self.0.borrow_mut();
-        inner.deref_mut().load(ctx, name)
+        inner.deref_mut().load(ctx, name, attributes)
     }
 }
 
@@ -88,8 +99,14 @@ impl BaseModuleLoader {
 }
 
 impl Resolver for &mut BaseModuleLoader {
-    fn resolve<'js>(&mut self, ctx: &Ctx<'js>, base: &str, name: &str) -> rquickjs::Result<String> {
-        if let Ok(b) = self.bundle.resolve(ctx, base, name) {
+    fn resolve<'js>(
+        &mut self,
+        ctx: &Ctx<'js>,
+        base: &str,
+        name: &str,
+        attributes: Option<ImportAttributes<'js>>,
+    ) -> rquickjs::Result<String> {
+        if let Ok(b) = self.bundle.resolve(ctx, base, name, attributes) {
             return Ok(b);
         }
 
@@ -103,10 +120,15 @@ impl Resolver for &mut BaseModuleLoader {
 }
 
 impl Loader for &mut BaseModuleLoader {
-    fn load<'js>(&mut self, ctx: &Ctx<'js>, name: &str) -> rquickjs::Result<Module<'js, Declared>> {
+    fn load<'js>(
+        &mut self,
+        ctx: &Ctx<'js>,
+        name: &str,
+        attributes: Option<ImportAttributes<'js>>,
+    ) -> rquickjs::Result<Module<'js, Declared>> {
         self.bundle
-            .load(ctx, name)
-            .or_else(|_| self.md_loader.load(ctx, name))
+            .load(ctx, name, attributes.clone())
+            .or_else(|_| self.md_loader.load(ctx, name, attributes))
     }
 }
 

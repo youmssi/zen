@@ -1,3 +1,6 @@
+// See function.rs: `async_with!` is deprecated in rquickjs 0.15 but still works.
+#![allow(deprecated)]
+
 use std::ops::Deref;
 use std::time::{Duration, Instant};
 
@@ -106,7 +109,7 @@ impl FunctionV2NodeHandler {
 
             Ok(())
         })
-        .await
+        .await?
     }
 }
 

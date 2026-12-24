@@ -89,6 +89,7 @@ impl<'js> FromJs<'js> for JsValue {
             Type::Constructor => json!("[Constructor]").into(),
             Type::Symbol => json!("[Symbol]").into(),
             Type::Unknown => json!("[Unknown]").into(),
+            Type::Proxy => json!("[Proxy]").into(),
             Type::Promise => {
                 let promise = v.into_promise().or_throw(ctx)?;
                 let val: JsValue = promise.finish()?;
